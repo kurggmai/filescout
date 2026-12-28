@@ -1,22 +1,33 @@
+from re import fullmatch
 from pathlib import Path
+import re
 
-global_flags_and_values = {
-	"-type" : ["f", "d"],
-	"-size" : f"{int}+{["mb", "b", "gb", "bi", "tb"]}"
+
+VALID_FLAGS = {
+	"-type" : r'^[fd]$',
 }
 
 
-def search():
-	string = input()
+def cleaner():
+	string = input().lower().strip()
 	string = string.split()
 	flags = {}
 	flags = dict.fromkeys(string[::2])
 	n = 1
+
 	for name in flags:
-		flags[name] = string[n]
-		n += 2
-		
-	print(flags)
+		if (name in VALID_FLAGS) and (valid := fullmatch(VALID_FLAGS[name], string[n]) is not None):
+			flags[name] = string[n]
+			n += 2
+		else:
+			return "Invalid sintaxis of command"
+
+	return flags
 
 
-search()
+
+def validator(VALID_FLAGS, value):
+	match = fullmatch(VALID_FLAGS[value[0]], value[1])
+	return match
+
+print(cleaner())
